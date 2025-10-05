@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CompTIA A+ Acronym Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .tabs {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .tab-btn {
+            padding: 10px 30px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4285f4;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background-color: #2a5fc2;
+        }
+        .tab-btn:not(.active):hover {
+            background-color: #3b6fc6;
+        }
+        .quiz-question {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f7f7f7;
+        }
+        input[type="text"] {
+            padding: 8px;
+            font-size: 15px;
+            margin-right: 10px;
+            width: 350px;
+        }
+        button.check-btn {
+            padding: 7px 18px;
+            font-size: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #6abf69;
+            color: #fff;
+            border: none;
+        }
+        .result {
+            display: inline-block;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+        .searchbox {
+            width: 350px;
+            margin: 20px auto 10px auto;
+            display: block;
+            font-size: 16px;
+            padding: 7px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background-color: #f0f0f0;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+        }
+        th {
+            text-align: left;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #fbfbfb;
+        }
+        #list-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CompTIA A+ Acronym Practice App</h1>
+    <div class="tabs">
+        <button class="tab-btn active" id="quizTabBtn" onclick="showPage('quiz')">Quiz</button>
+        <button class="tab-btn" id="listTabBtn" onclick="showPage('list')">Acronym List</button>
+    </div>
+    <div id="quiz-container"></div>
+    <div id="list-container" style="display:none;"></div>
+    <script>
+        const acronyms = [
+            { acronym: "AAA", definition: "Authentication, Authorization, and Accounting" },
+            { acronym: "ACL", definition: "Access Control List" },
+            { acronym: "ADF", definition: "Automatic Document Feeder" },
+            { acronym: "AES", definition: "Advanced Encryption Standard" },
+            { acronym: "AMD", definition: "Advanced Micro Devices, Inc." },
+            { acronym: "AP", definition: "Access Point" },
+            { acronym: "APFS", definition: "Apple File System" },
+            { acronym: "APIPA", definition: "Automatic Private Internet Protocol Addressing" },
+            { acronym: "ARM", definition: "Advanced RISC [Reduced Instruction Set Computer] Machine" },
+            { acronym: "ATX", definition: "Advanced Technology Extended" },
+            { acronym: "AUP", definition: "Acceptable Use Policy" },
+            { acronym: "BEC", definition: "Business Email Compromise" },
+            { acronym: "BIOS", definition: "Basic Input/Output System" },
+            { acronym: "BNC", definition: "Bayonet Neill-Concelman" },
+            { acronym: "BSOD", definition: "Blue Screen of Death" },
+            { acronym: "BYOD", definition: "Bring Your Own Device" },
+            { acronym: "CAC", definition: "Calling-card Authorization Computer" },
+            { acronym: "CIFS", definition: "Common Internet File System" },
+            { acronym: "CMDB", definition: "Configuration Management Database" },
+            { acronym: "CMOS", definition: "Complementary Metal-Oxide Semiconductor" },
+            { acronym: "CNAME", definition: "Canonical Name" },
+            { acronym: "CPU", definition: "Central Processing Unit" },
+            { acronym: "DB-9", definition: "Serial Communications D-Shell Connector, 9 pins" },
+            { acronym: "DDoS", definition: "Distributed Denial of Service" },
+            { acronym: "DDR", definition: "Double Data Rate" },
+            { acronym: "DHCP", definition: "Dynamic Host Configuration Protocol" },
+            { acronym: "DIMM", definition: "Dual In-line Memory Module" },
+            { acronym: "DKIM", definition: "DomainKeys Identified Mail" },
+            { acronym: "DLP", definition: "Data Loss Prevention" },
+            { acronym: "DMARC", definition: "Domain-based Message Authentication, Reporting, and Conformance" },
+            { acronym: "DNS", definition: "Domain Name System" },
+            { acronym: "DoS", definition: "Denial of Service" },
+            { acronym: "DRM", definition: "Digital Rights Management" },
+            { acronym: "DSL", definition: "Digital Subscriber Line" },
+            { acronym: "DVI", definition: "Digital Visual Interface" },
+            { acronym: "ECC", definition: "Error-correcting Code" },
+            { acronym: "EDR", definition: "Endpoint Detection and Response" },
+            { acronym: "EFS", definition: "Encrypting File System" },
+            { acronym: "EOL", definition: "End-of-life" },
+            { acronym: "eSATA", definition: "External Serial Advanced Technology Attachment" },
+            { acronym: "ESD", definition: "Electrostatic Discharge" },
+            { acronym: "EULA", definition: "End-user License Agreement" },
+            { acronym: "exFAT", definition: "Extended File Allocation Table" },
+            { acronym: "FAT32", definition: "32-bit File Allocation Table" },
+            { acronym: "FRT", definition: "Facial Recognition Technology" },
+            { acronym: "FTP", definition: "File Transfer Protocol" },
+            { acronym: "GFS", definition: "Grandfather-Father-Son" },
+            { acronym: "GPS", definition: "Global Positioning System" },
+            { acronym: "GPT", definition: "GUID [Globally Unique Identifier] Partition Table" },
+            { acronym: "GPU", definition: "Graphics Processing Unit" },
+            { acronym: "GUID", definition: "Globally Unique Identifier" },
+            { acronym: "HD", definition: "High Definition" },
+            { acronym: "HDD", definition: "Hard Disk Drive" },
+            { acronym: "HDMI", definition: "High-definition Media Interface" },
+            { acronym: "HSM", definition: "Hardware Security Module" },
+            { acronym: "HTTP", definition: "Hypertext Transfer Protocol" },
+            { acronym: "HTTPS", definition: "Hypertext Transfer Protocol Secure" },
+            { acronym: "IaaS", definition: "Infrastructure as a Service" },
+            { acronym: "IAM", definition: "Identity and Access Management" },
+            { acronym: "IMAP", definition: "Internet Mail Access Protocol" },
+            { acronym: "IOPS", definition: "Input/Output Operations Per Second" },
+            { acronym: "IoT", definition: "Internet of Things" },
+            { acronym: "IP", definition: "Internet Protocol" },
+            { acronym: "IPS", definition: "In-plane Switching" },
+            { acronym: "IR", definition: "Infrared" },
+            { acronym: "ISO", definition: "International Organization for Standardization" },
+            { acronym: "ITX", definition: "Information Technology eXtended" },
+            { acronym: "KVM", definition: "Keyboard-Video-Mouse" },
+            { acronym: "LAN", definition: "Local Area Network" },
+            { acronym: "LC", definition: "Lucent Connector" },
+            { acronym: "LCD", definition: "Liquid Crystal Display" },
+            { acronym: "LDAP", definition: "Lightweight Directory Access Protocol" },
+            { acronym: "LED", definition: "Light-emitting Diode" },
+            { acronym: "LTE", definition: "Long-Term Evolution" },
+            { acronym: "MAC", definition: "Media Access Control" },
+            { acronym: "MAN", definition: "Metropolitan Area Network" },
+            { acronym: "MBR", definition: "Master Boot Record" },
+            { acronym: "MDM", definition: "Mobile Device Management" },
+            { acronym: "MDR", definition: "Managed Detection and Response" },
+            { acronym: "MFA", definition: "Multifactor Authentication" },
+            { acronym: "MFP", definition: "Multifunction Printer" },
+            { acronym: "MMC", definition: "Microsoft Management Console" },
+            { acronym: "MNDA", definition: "Mutual Non-disclosure Agreement" },
+            { acronym: "mSATA", definition: "Mini-serial Advanced Technology Attachment" },
+            { acronym: "MSDS", definition: "Material Safety Data Sheet" },
+            { acronym: "MX", definition: "Mail Exchange" },
+            { acronym: "NAC", definition: "Network Access Control" },
+            { acronym: "NDA", definition: "Non-disclosure Agreement" },
+            { acronym: "NetBIOS", definition: "Network Basic Input/Output System" },
+            { acronym: "NFC", definition: "Near-field Communication" },
+            { acronym: "NIC", definition: "Network Interface Card" },
+            { acronym: "NTFS", definition: "New Technology File System" },
+            { acronym: "NTP", definition: "Network Time Protocol" },
+            { acronym: "NVMe", definition: "Non-volatile Memory Express" },
+            { acronym: "OLED", definition: "Organic Light-emitting Diode" },
+            { acronym: "ONT", definition: "Optical Network Terminal" },
+            { acronym: "OS", definition: "Operating System" },
+            { acronym: "OTP", definition: "One-time Password (or Passcode)" },
+            { acronym: "PaaS", definition: "Platform as a Service" },
+            { acronym: "PAM", definition: "Privileged Access Management" },
+            { acronym: "PAN", definition: "Personal Area Network" },
+            { acronym: "PC", definition: "Personal Computer" },
+            { acronym: "PCI", definition: "Peripheral Component Interconnect" },
+            { acronym: "PCIe", definition: "Peripheral Component Interconnect Express" },
+            { acronym: "PCL", definition: "Printer Command Language" },
+            { acronym: "PII", definition: "Personally Identifiable Information" },
+            { acronym: "PIN", definition: "Personal Identification Number" },
+            { acronym: "PIV", definition: "Personal Identity Verification" },
+            { acronym: "PoE", definition: "Power over Ethernet" },
+            { acronym: "POP", definition: "Post Office Protocol" },
+            { acronym: "POST", definition: "Power-on Self-test" },
+            { acronym: "PSU", definition: "Power Supply Unit" },
+            { acronym: "PUP", definition: "Potentially Unwanted Program" },
+            { acronym: "PXE", definition: "Preboot eXecution Environment" },
+            { acronym: "QoS", definition: "Quality of Service" },
+            { acronym: "RADIUS", definition: "Remote Authentication Dial-in User Server" },
+            { acronym: "RAID", definition: "Redundant Array of Independent Disks" },
+            { acronym: "RAM", definition: "Random-access Memory" },
+            { acronym: "RDP", definition: "Remote Desktop Protocol" },
+            { acronym: "ReFS", definition: "Resilient File System" },
+            { acronym: "RFID", definition: "Radio-frequency Identification" },
+            { acronym: "RGB", definition: "Red-Green-Blue" },
+            { acronym: "RISC", definition: "Reduced Instruction Set Computer" },
+            { acronym: "RJ11", definition: "Registered Jack Function 11" },
+            { acronym: "RJ45", definition: "Registered Jack Function 45" },
+            { acronym: "RMM", definition: "Remote Monitoring and Management" },
+            { acronym: "RPM", definition: "Revolutions Per Minute" },
+            { acronym: "RSR", definition: "Rapid Security Response" },
+            { acronym: "SaaS", definition: "Software as a Service" },
+            { acronym: "SAML", definition: "Security Assertions Markup Language" },
+            { acronym: "SAN", definition: "Storage Area Network" },
+            { acronym: "SAS", definition: "Serial Attached SCSI [Small Computer System Interface]" },
+            { acronym: "SATA", definition: "Serial Advanced Technology Attachment" },
+            { acronym: "SC", definition: "Subscriber Connector" },
+            { acronym: "SCADA", definition: "Supervisory Control and Data Acquisition" },
+            { acronym: "SCSI", definition: "Small Computer System Interface" },
+            { acronym: "SD", definition: "Secure Digital" },
+            { acronym: "SFTP", definition: "Secure File Transfer Protocol" },
+            { acronym: "SIM", definition: "Subscriber Identity Module" },
+            { acronym: "SLA", definition: "Service-level Agreement" },
+            { acronym: "S.M.A.R.T", definition: "Self-monitoring Analysis and Reporting Technology" },
+            { acronym: "SMB", definition: "Server Message Block" },
+            { acronym: "SMS", definition: "Short Message Service" },
+            { acronym: "SMTP", definition: "Simple Mail Transfer Protocol" },
+            { acronym: "SODIMM", definition: "Small Outline Dual In-line Memory Module" },
+            { acronym: "SOHO", definition: "Small Office/Home Office" },
+            { acronym: "SOP", definition: "Standard Operating Procedure" },
+            { acronym: "SPF", definition: "Sender Policy Framework" },
+            { acronym: "SPICE", definition: "Software Process Improvement and Capability Determination" },
+            { acronym: "SQL", definition: "Structured Query Language" },
+            { acronym: "SSD", definition: "Solid-state Drive" },
+            { acronym: "SSH", definition: "Secure Shell" },
+            { acronym: "SSID", definition: "Service Set Identifier" },
+            { acronym: "SSO", definition: "Single Sign-on" },
+            { acronym: "ST", definition: "Straight Tip" },
+            { acronym: "TACACS", definition: "Terminal Access Controller Access-control System" },
+            { acronym: "TCP", definition: "Transmission Control Protocol" },
+            { acronym: "TKIP", definition: "Temporal Key Integrity Protocol" },
+            { acronym: "TN", definition: "Twisted Nematic" },
+            { acronym: "TOTP", definition: "Time-based One-time Password" },
+            { acronym: "TPM", definition: "Trusted Platform Module" },
+            { acronym: "TXT", definition: "Text" },
+            { acronym: "UAC", definition: "User Account Control" },
+            { acronym: "UDP", definition: "User Datagram Protocol" },
+            { acronym: "UEFI", definition: "Unified Extensible Firmware Interface" },
+            { acronym: "UPnP", definition: "Universal Plug and Play" },
+            { acronym: "UPS", definition: "Uninterruptible Power Supply" },
+            { acronym: "USB", definition: "Universal Serial Bus" },
+            { acronym: "USB-C", definition: "Universal Serial Bus Type C" },
+            { acronym: "UTM", definition: "Unified Threat Management" },
+            { acronym: "VA", definition: "Vertical Alignment" },
+            { acronym: "VDI", definition: "Virtual Desktop Infrastructure" },
+            { acronym: "VGA", definition: "Video Graphics Array" },
+            { acronym: "VLAN", definition: "Virtual LAN [Local Area Network]" },
+            { acronym: "VM", definition: "Virtual Machine" },
+            { acronym: "VNC", definition: "Virtual Network Computer" },
+            { acronym: "VoIP", definition: "Voice over Internet Protocol" },
+            { acronym: "VPN", definition: "Virtual Private Network" },
+            { acronym: "VRAM", definition: "Video Random-access Memory" },
+            { acronym: "WAN", definition: "Wide Area Network" },
+            { acronym: "WAP", definition: "Wireless Access Point" },
+            { acronym: "WinRM", definition: "Windows Remote Management" },
+            { acronym: "WISP", definition: "Written Internet Service Provider" },
+            { acronym: "WLAN", definition: "Wireless LAN [Local Area Network]" },
+            { acronym: "WPA", definition: "Wi-Fi Protected Access" },
+            { acronym: "WWAN", definition: "Wireless Wide Area Network" },
+            { acronym: "XaaS", definition: "Anything As A Service" },
+            { acronym: "XDR", definition: "Extended Detection and Response" },
+            { acronym: "XFS", definition: "Extended File System" },
+            { acronym: "XXS", definition: "Cross-site Scripting" }
+        ];
+
+        function clean(str) {
+            return str.trim().replace(/\s+/g, " ").toLowerCase();
+        }
+
+        function showPage(page) {
+            document.getElementById("quizTabBtn").classList.toggle("active", page === "quiz");
+            document.getElementById("listTabBtn").classList.toggle("active", page === "list");
+            document.getElementById("quiz-container").style.display = page === "quiz" ? "" : "none";
+            document.getElementById("list-container").style.display = page === "list" ? "" : "none";
+            if(page === "quiz") renderQuiz();
+            if(page === "list") renderList();
+        }
+
+        function renderQuiz() {
+            let container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+            acronyms.forEach((item, idx) => {
+                let div = document.createElement("div");
+                div.className = "quiz-question";
+                div.innerHTML = `
+                    <span><b>${item.acronym}</b></span>
+                    <input type="text" id="answer-${idx}" placeholder="Type the full definition here">
+                    <button class="check-btn" onclick="checkAnswer(${idx})">Check</button>
+                    <span id="result-${idx}" class="result"></span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderList() {
+            let container = document.getElementById("list-container");
+            let tableRows = acronyms.map((item, idx) =>
+                `<tr><td>${item.acronym}</td><td>${item.definition}</td></tr>`
+            ).join("");
+            container.innerHTML = `
+                <input class="searchbox" type="text" placeholder="Search..." oninput="filterList(this.value)">
+                <table id="acronymTable">
+                    <thead>
+                        <tr><th>Acronym</th><th>Definition</th></tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function filterList(query) {
+            query = clean(query);
+            const rows = document.querySelectorAll("#acronymTable tbody tr");
+            acronyms.forEach((item, idx) => {
+                const text = (item.acronym + " " + item.definition).toLowerCase();
+                rows[idx].style.display = text.includes(query) ? "" : "none";
+            });
+        }
+
+        function checkAnswer(idx) {
+            let correct = clean(acronyms[idx].definition);
+            let input = clean(document.getElementById(`answer-${idx}`).value);
+            let resultSpan = document.getElementById(`result-${idx}`);
+            if (input === correct) {
+                resultSpan.textContent = "Correct!";
+                resultSpan.style.color = "green";
+            } else {
+                resultSpan.textContent = `Incorrect! Answer: ${acronyms[idx].definition}`;
+                resultSpan.style.color = "red";
+            }
+        }
+
+        // Initial render
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
